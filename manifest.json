@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Google AI Search Removal",
+  "version": "1.0.0",
+  "description": "Automatically appends &udm=14 to Google searches to force the classic, link-only Web results view (no AI Overviews or widgets).",
+  "permissions": [
+    "webNavigation",
+    "tabs"
+  ],
+  "host_permissions": [
+    "*://www.google.com/search*",
+    "*://www.google.*/search*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Google AI Search Removal (udm=14 active)"
+  }
+}
