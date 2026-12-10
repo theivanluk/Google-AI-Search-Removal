@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <img class="logo" src="icons/icon-48.png" alt="">
+      <div class="titles">
+        <h1>Google AI Search Removal</h1>
+        <p class="sub">Forces the classic Web results view</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="row-text">
+        <span class="row-label">Append <code>&amp;udm=14</code></span>
+        <span id="statusText" class="status">On</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <p class="hint" id="hint">Active &mdash; new Google searches will skip AI Overviews.</p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

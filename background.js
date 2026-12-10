@@ -7,8 +7,25 @@
 // If udm=14 is not already present, rewrite the URL and redirect the tab.
 // Because the rewritten URL already has udm=14, the follow-up navigation
 // it triggers is ignored here — so there is no redirect loop.
+//
+// The feature can be paused from the toolbar popup; the on/off state lives
+// in chrome.storage.sync under "enabled" (default: true) and is mirrored in
+// a module-level variable for synchronous access inside the listener.
 
 const UDM_VALUE = "14";
+
+let enabled = true;
+
+// Keep the cached flag in sync with stored state.
+chrome.storage.sync.get({ enabled: true }, (data) => {
+  enabled = data.enabled;
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "sync" && changes.enabled) {
+    enabled = changes.enabled.newValue;
+  }
+});
 
 // Matches google.com, google.co.uk, google.de, etc. — but not lookalikes
 // like "notgoogle.com" or "google.evil.com".
@@ -25,6 +42,7 @@ function needsRewrite(url) {
 }
 
 chrome.webNavigation.onBeforeNavigate.addListener((details) => {
+  if (!enabled) return;
   // Only act on the main frame, never iframes.
   if (details.frameId !== 0) return;
 

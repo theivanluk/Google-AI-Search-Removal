@@ -10,7 +10,17 @@ Whenever you run a Google search — whether you type it in the address bar, use
 
 - Works across Google regional domains (`google.com`, `google.co.uk`, `google.de`, …)
 - Leaves image/news/video tab searches (`tbm=…`) untouched
+- **Toolbar toggle** — click the extension icon to pause/resume without uninstalling (state is remembered and synced across your signed-in browsers)
 - No tracking, no network calls, no data collection — it only reads and rewrites the URL of Google search navigations
+
+## Toggle it on/off
+
+Click the extension's toolbar icon to open the popup, then flip the switch:
+
+- **On** (default) — Google searches get `udm=14` and skip AI Overviews.
+- **Off** — Google searches run normally, with AI results.
+
+The setting persists and syncs via `chrome.storage.sync`.
 
 ## Install (unpacked)
 
@@ -36,6 +46,7 @@ To confirm it's working, search for something and check the address bar: the URL
 |---|---|
 | `webNavigation` | Detect when you navigate to a Google search page |
 | `tabs` | Redirect the current tab to the `udm=14` URL |
+| `storage` | Remember the on/off toggle state |
 | `host_permissions` (Google search) | Scope the above to Google search URLs only |
 
 ## License
