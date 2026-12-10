@@ -31,11 +31,9 @@ const ICON_OFF = {
 
 let enabled = true;
 
-// Reflect the current state in the toolbar icon, badge, and tooltip.
+// Reflect the current state in the toolbar icon and tooltip.
 function updateAction() {
   chrome.action.setIcon({ path: enabled ? ICON_ON : ICON_OFF });
-  chrome.action.setBadgeText({ text: enabled ? "" : "OFF" });
-  chrome.action.setBadgeBackgroundColor({ color: "#5f6368" });
   chrome.action.setTitle({
     title: enabled
       ? "Google AI Search Removal: ON (click to disable)"

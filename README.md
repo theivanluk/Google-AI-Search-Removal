@@ -18,7 +18,7 @@ Whenever you run a Google search — whether you type it in the address bar, use
 Just click the extension's toolbar icon to flip it on or off:
 
 - **On** (default) — full-color icon; Google searches get `udm=14` and skip AI Overviews.
-- **Off** — grayed-out icon with an **OFF** badge; Google searches run normally, with AI results.
+- **Off** — grayed-out icon; Google searches run normally, with AI results.
 
 The setting persists and syncs via `chrome.storage.sync`.
 
