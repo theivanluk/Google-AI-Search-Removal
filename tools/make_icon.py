@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the extension icon with no third-party deps.
+"""Generate the extension icons with no third-party deps.
 
-Draws an anti-aliased magnifying glass on a Google-blue rounded square and
-writes a 512x512 master PNG. Downscaling to 128/48/32/16 is done by sips.
+Draws an anti-aliased magnifying glass on a rounded square and writes 512x512
+master PNGs. Two variants are produced:
+  - icons/icon-master.png      active  (Google blue)
+  - icons/icon-off-master.png  inactive (grayed out)
+Downscaling to 128/48/32/16 is done by sips in the build step.
 """
 import math
 import struct
@@ -10,8 +13,13 @@ import zlib
 
 S = 512                      # master render size
 SS = 3                       # supersampling factor per axis (9 samples/pixel)
-BG = (26, 115, 232)          # Google blue
 FG = (255, 255, 255)         # white glass
+
+# (output master filename, background color)
+VARIANTS = [
+    ("icons/icon-master.png", (26, 115, 232)),      # active: Google blue
+    ("icons/icon-off-master.png", (154, 160, 166)), # inactive: gray
+]
 
 # Rounded-square background
 RADIUS = S * 0.22
@@ -53,7 +61,7 @@ def glass_inside(x, y):
     return False
 
 
-def sample(x, y):
+def sample(x, y, bg):
     """Return RGBA (0-255) for one master pixel via supersampling."""
     bg_hits = 0
     fg_hits = 0
@@ -70,31 +78,36 @@ def sample(x, y):
         return (0, 0, 0, 0)
     alpha = bg_hits / n
     fg_frac = fg_hits / bg_hits
-    r = round(BG[0] * (1 - fg_frac) + FG[0] * fg_frac)
-    g = round(BG[1] * (1 - fg_frac) + FG[1] * fg_frac)
-    b = round(BG[2] * (1 - fg_frac) + FG[2] * fg_frac)
+    r = round(bg[0] * (1 - fg_frac) + FG[0] * fg_frac)
+    g = round(bg[1] * (1 - fg_frac) + FG[1] * fg_frac)
+    b = round(bg[2] * (1 - fg_frac) + FG[2] * fg_frac)
     return (r, g, b, round(alpha * 255))
 
 
-def main():
+def chunk(tag, data):
+    out = struct.pack(">I", len(data)) + tag + data
+    return out + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+
+def render(path, bg):
     raw = bytearray()
     for y in range(S):
         raw.append(0)  # PNG filter type 0 for this scanline
         for x in range(S):
-            raw.extend(sample(x, y))
-
-    def chunk(tag, data):
-        out = struct.pack(">I", len(data)) + tag + data
-        return out + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-
+            raw.extend(sample(x, y, bg))
     ihdr = struct.pack(">IIBBBBB", S, S, 8, 6, 0, 0, 0)  # 8-bit RGBA
     png = (b"\x89PNG\r\n\x1a\n"
            + chunk(b"IHDR", ihdr)
            + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
            + chunk(b"IEND", b""))
-    with open("icons/icon-master.png", "wb") as f:
+    with open(path, "wb") as f:
         f.write(png)
-    print("wrote icons/icon-master.png (%dx%d)" % (S, S))
+    print("wrote %s (%dx%d)" % (path, S, S))
+
+
+def main():
+    for path, bg in VARIANTS:
+        render(path, bg)
 
 
 if __name__ == "__main__":
